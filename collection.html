@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - ShopWithMe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+
+    <a href="index.html" class="logo">
+        <img src="images/logo.jpeg" alt="ShopWithMe">
+    </a>
+
+    <nav class="navbar" id="navbar">
+        <a href="index.html">Home</a>
+        <a href="collection.html">Shop</a>
+        <a href="collection.html?sale=true">Sale</a>
+        <a href="index.html#footer">Contact</a>
+    </nav>
+
+    <div class="header-action">
+
+        <input type="search" id="searchInput"
+               placeholder="Search products...">
+
+        <a href="account.html" class="userbtn">Account</a>
+
+        <a href="cart.html" class="cartBtn">
+            Cart (<span class="cartCount">0</span>)
+        </a>
+
+        <button class="hamburger" id="hamburger">☰</button>
+
+    </div>
+</header>
+
+
+<section class="collection-banner">
+
+    <h1>Our Collection</h1>
+
+    <p>Explore products for every style and occasion.</p>
+
+</section>
+
+
+<main class="collection-page">
+
+    <!-- FILTERS -->
+
+    <aside class="filters">
+
+        <h2>Filters</h2>
+
+        <h3>Categories</h3>
+
+        <label>
+            <input type="radio" name="category" value="All" checked>
+            All Products
+        </label>
+
+        <label>
+            <input type="radio" name="category" value="Men">
+            Men
+        </label>
+
+        <label>
+            <input type="radio" name="category" value="Women">
+            Women
+        </label>
+
+        <label>
+            <input type="radio" name="category" value="Girls">
+            Girls
+        </label>
+
+        <label>
+            <input type="radio" name="category" value="Shoes">
+            Shoes
+        </label>
+
+        <label>
+            <input type="radio" name="category" value="Watches">
+            Watches
+        </label>
+
+        <label>
+            <input type="radio" name="category" value="Bags">
+            Bags
+        </label>
+
+        <label>
+            <input type="radio" name="category" value="Kids">
+            Kids
+        </label>
+
+        <label>
+            <input type="radio" name="category" value="Skin Care">
+            Skin Care
+        </label>
+
+        <label>
+            <input type="radio" name="category" value="Fragrance">
+            Fragrance
+        </label>
+
+        <label>
+            <input type="radio" name="category" value="Bath">
+            Bath
+        </label>
+
+        <h3>Other Filters</h3>
+
+        <label>
+            <input type="checkbox" id="saleFilter">
+            On Sale
+        </label>
+
+    </aside>
+
+
+    <!-- PRODUCTS -->
+
+    <section class="collection-products">
+
+        <div class="collection-heading">
+
+            <div>
+                <h2 id="collectionTitle">All Products</h2>
+                <p id="productCount"></p>
+            </div>
+
+            <select id="sortProducts">
+
+                <option value="default">Sort By</option>
+
+                <option value="low">Price: Low to High</option>
+
+                <option value="high">Price: High to Low</option>
+
+                <option value="name">Name: A to Z</option>
+
+            </select>
+
+        </div>
+
+        <div class="Product-details" id="productContainer"></div>
+
+    </section>
+
+</main>
+
+
+<footer class="footer" id="footer">
+
+    <div>
+        <h3>ShopWithMe</h3>
+        <p>Your one-stop online shopping destination.</p>
+    </div>
+
+    <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="collection.html">Shop</a>
+    </div>
+
+</footer>
+
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/collection.js"></script>
+
+</body>
+</html>

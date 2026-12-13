@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - ShopWithMe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+    <a href="index.html" class="logo">
+        <img src="images/logo.jpeg" alt="ShopWithMe">
+    </a>
+
+    <nav class="navbar" id="navbar">
+        <a href="index.html">Home</a>
+        <a href="collection.html">Shop</a>
+    </nav>
+
+    <div class="header-action">
+        <a href="account.html" class="userbtn">Account</a>
+        <a href="cart.html" class="cartBtn">
+            Cart (<span class="cartCount">0</span>)
+        </a>
+        <button class="hamburger" id="hamburger">☰</button>
+    </div>
+</header>
+
+<main class="cart-page">
+    <h1>Your Shopping Cart</h1>
+
+    <div id="fullCartItems" class="full-cart-items"></div>
+
+    <div class="full-cart-summary">
+        <div class="subtotal">
+            <span>Subtotal</span>
+            <strong id="fullCartSubtotal">₹0</strong>
+        </div>
+
+        <p class="cart-note">
+            Delivery charges and taxes can be calculated during checkout.
+        </p>
+
+        <button id="checkoutButton" class="checkoutBtn">
+            Proceed to Checkout
+        </button>
+
+        <a href="collection.html" class="continue-shopping">
+            Continue Shopping
+        </a>
+    </div>
+</main>
+
+<footer class="footer">
+    <div>
+        <h3>ShopWithMe</h3>
+        <p>Your one-stop online shopping destination.</p>
+    </div>
+</footer>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+
+</body>
+</html>

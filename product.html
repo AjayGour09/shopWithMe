@@ -2,49 +2,107 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product Details - ShopWithMe</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | ShopWithMe</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="siteHeader"></div>
 
-<header class="header">
-    <a href="index.html" class="logo">
-        <img src="images/logo.jpeg" alt="ShopWithMe">
-    </a>
-
-    <nav class="navbar" id="navbar">
-        <a href="index.html">Home</a>
-        <a href="collection.html">Shop</a>
-        <a href="collection.html?sale=true">Sale</a>
-    </nav>
-
-    <div class="header-action">
-        <a href="account.html" class="userbtn">Account</a>
-        <a href="cart.html" class="cartBtn">
-            Cart (<span class="cartCount">0</span>)
-        </a>
-        <button class="hamburger" id="hamburger">☰</button>
+  <main class="container product-detail-page" id="productDetail">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <a href="collection.html">Shop</a>
+      <span>›</span>
+      <strong>Product details</strong>
     </div>
-</header>
 
-<main class="product-detail-page">
-    <div id="productDetail" class="product-detail">
-        <p>Loading product...</p>
+    <div class="product-detail-grid">
+      <section class="gallery">
+        <div class="main-product-image">
+          <img id="mainProductImage" src="" alt="Product image">
+        </div>
+        <div class="thumbnail-row" id="productThumbnails"></div>
+      </section>
+
+      <section class="detail-info">
+        <p class="eyebrow" id="detailCategory"></p>
+        <h1 id="detailName">Loading product...</h1>
+        <div class="detail-rating" id="detailRating"></div>
+
+        <div class="detail-price">
+          <strong id="detailPrice"></strong>
+          <del id="detailOldPrice"></del>
+          <span class="discount-pill" id="detailDiscount"></span>
+        </div>
+
+        <p class="muted" id="detailDescription"></p>
+
+        <div class="option-group">
+          <h3>Choose colour</h3>
+          <div id="colorOptions" class="swatch-row"></div>
+        </div>
+
+        <div class="option-group">
+          <h3>Choose size</h3>
+          <div id="sizeOptions" class="size-row"></div>
+          <small class="error-text" id="sizeError"></small>
+        </div>
+
+        <div class="quantity-row">
+          <strong>Quantity</strong>
+          <div class="quantity-stepper">
+            <button id="qtyMinus">−</button>
+            <span id="detailQty">1</span>
+            <button id="qtyPlus">+</button>
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <button class="btn btn-dark" id="addDetailToCart">Add to Cart</button>
+          <button class="btn btn-outline" id="buyNow">Buy Now</button>
+        </div>
+
+        <div class="pincode-box">
+          <label for="pincodeInput">Check delivery availability</label>
+          <div class="pincode-row">
+            <input id="pincodeInput" class="field" inputmode="numeric"
+              maxlength="6" placeholder="Enter 6-digit pincode">
+            <button class="btn btn-outline" id="checkPincode">Check</button>
+          </div>
+          <small id="pincodeMessage" class="muted"></small>
+        </div>
+      </section>
     </div>
-</main>
 
-<footer class="footer">
-    <div>
-        <h3>ShopWithMe</h3>
-        <p>Your one-stop online shopping destination.</p>
-    </div>
-</footer>
+    <section class="tabs-section">
+      <div class="tab-buttons">
+        <button class="tab-button active" data-tab="description">Description</button>
+        <button class="tab-button" data-tab="specification">Specification</button>
+        <button class="tab-button" data-tab="reviews">Reviews</button>
+      </div>
+      <div class="tab-content" id="tabContent"></div>
+    </section>
 
-<script src="js/products.js"></script>
-<script src="js/cart.js"></script>
-<script src="js/product.js"></script>
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">You may also like</span>
+          <h2>Related Products</h2>
+        </div>
+      </div>
+      <div class="product-grid" id="relatedProducts"></div>
+    </section>
+  </main>
 
+  <div id="cartDrawerRoot"></div>
+  <div id="siteFooter"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/product.js"></script>
 </body>
 </html>

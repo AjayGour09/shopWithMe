@@ -1,221 +1,182 @@
 
-let cart = JSON.parse(localStorage.getItem("shopCart")) || [];
+(() => {
+  const STORAGE_KEY = "shopWithMeCart";
+  const FREE_DELIVERY_LIMIT = 1999;
 
-function saveCart() {
-    localStorage.setItem("shopCart", JSON.stringify(cart));
-}
+  const read = () => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  };
 
-function addToCart(productId, quantity = 1) {
-    const product = products.find(item => item.id === productId);
+  const save = cart => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    render();
+    document.dispatchEvent(new CustomEvent("shopcart:updated", {detail:{cart}}));
+  };
 
+  const get = () => read();
+
+  const count = () => read().reduce((sum, item) => sum + item.quantity, 0);
+
+  const subtotal = () => read().reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  const add = (id, quantity = 1, options = {}) => {
+    const product = getProductById(id);
     if (!product) return;
 
-    const existingItem = cart.find(item => item.id === productId);
+    const size = options.size || product.sizes[0];
+    const color = options.color || product.colors[0];
+    const cart = read();
 
-    if (existingItem) {
-        existingItem.quantity += quantity;
+    const existing = cart.find(item =>
+      item.id === product.id &&
+      item.size === size &&
+      item.color === color
+    );
+
+    if (existing) {
+      existing.quantity += quantity;
     } else {
-        cart.push({
-            id: product.id,
-            quantity: quantity
-        });
+      cart.push({
+        id:product.id,
+        name:product.name,
+        price:product.price,
+        image:product.image,
+        quantity,
+        size,
+        color
+      });
     }
 
-    saveCart();
-    updateCart();
+    save(cart);
+    openDrawer();
+  };
 
-    alert(`${product.name} added to cart!`);
-}
-
-function updateCart() {
-    const cartCount = document.querySelectorAll(".cartCount");
-
-    let totalQuantity = 0;
-
-    cart.forEach(item => {
-        totalQuantity += item.quantity;
-    });
-
-    cartCount.forEach(element => {
-        element.textContent = totalQuantity;
-    });
-
-    renderDrawerCart();
-    renderFullCart();
-}
-
-function getCartTotal() {
-    let total = 0;
-
-    cart.forEach(item => {
-        const product = products.find(p => p.id === item.id);
-
-        if (product) {
-            total += product.price * item.quantity;
-        }
-    });
-
-    return total;
-}
-
-function renderDrawerCart() {
-    const cartItems = document.getElementById("cartItems");
-    const cartSubtotal = document.getElementById("cartSubtotal");
-
-    if (!cartItems) return;
-
-    if (cart.length === 0) {
-        cartItems.innerHTML = `<p class="empty-cart">Your cart is empty.</p>`;
-    } else {
-        cartItems.innerHTML = cart.map(item => {
-            const product = products.find(p => p.id === item.id);
-
-            if (!product) return "";
-
-            return `
-                <div class="cart-item">
-                    <img src="${product.image}" alt="${product.name}">
-
-                    <div class="cart-item-info">
-                        <h4>${product.name}</h4>
-                        <p>₹${product.price}</p>
-
-                        <div class="quantity-controls">
-                            <button data-action="decrease" data-id="${product.id}">−</button>
-                            <span>${item.quantity}</span>
-                            <button data-action="increase" data-id="${product.id}">+</button>
-                        </div>
-
-                        <button class="remove-item" data-action="remove" data-id="${product.id}">
-                            Remove
-                        </button>
-                    </div>
-                </div>
-            `;
-        }).join("");
-    }
-
-    if (cartSubtotal) {
-        cartSubtotal.textContent = `₹${getCartTotal()}`;
-    }
-}
-
-function renderFullCart() {
-    const fullCartItems = document.getElementById("fullCartItems");
-    const fullCartSubtotal = document.getElementById("fullCartSubtotal");
-
-    if (!fullCartItems) return;
-
-    if (cart.length === 0) {
-        fullCartItems.innerHTML = `
-            <p class="empty-cart">Your cart is empty.</p>
-            <a href="collection.html" class="continue-shopping">Start Shopping</a>
-        `;
-    } else {
-        fullCartItems.innerHTML = cart.map(item => {
-            const product = products.find(p => p.id === item.id);
-
-            if (!product) return "";
-
-            return `
-                <div class="full-cart-item">
-                    <img src="${product.image}" alt="${product.name}">
-
-                    <div>
-                        <h3>${product.name}</h3>
-                        <p>₹${product.price}</p>
-
-                        <div class="quantity-controls">
-                            <button data-action="decrease" data-id="${product.id}">−</button>
-                            <span>${item.quantity}</span>
-                            <button data-action="increase" data-id="${product.id}">+</button>
-                        </div>
-
-                        <button class="remove-item" data-action="remove" data-id="${product.id}">
-                            Remove
-                        </button>
-                    </div>
-                </div>
-            `;
-        }).join("");
-    }
-
-    if (fullCartSubtotal) {
-        fullCartSubtotal.textContent = `₹${getCartTotal()}`;
-    }
-}
-
-// CART BUTTON ACTIONS
-document.addEventListener("click", function(event) {
-    const button = event.target.closest("[data-action]");
-
-    if (!button) return;
-
-    const productId = Number(button.dataset.id);
-    const action = button.dataset.action;
-
-    const item = cart.find(p => p.id === productId);
+  const update = (key, delta) => {
+    const cart = read();
+    const item = cart.find(entry =>
+      `${entry.id}-${entry.size}-${entry.color}` === key
+    );
 
     if (!item) return;
 
-    if (action === "increase") {
-        item.quantity++;
+    item.quantity = Math.max(1, item.quantity + delta);
+    save(cart);
+  };
+
+  const remove = key => {
+    save(read().filter(item =>
+      `${item.id}-${item.size}-${item.color}` !== key
+    ));
+  };
+
+  const clear = () => save([]);
+
+  function openDrawer() {
+    const drawer = document.getElementById("cartDrawer");
+    const overlay = document.getElementById("cartOverlay");
+
+    if (!drawer || !overlay) return;
+
+    drawer.classList.add("open");
+    overlay.classList.add("show");
+    drawer.setAttribute("aria-hidden", "false");
+    document.body.classList.add("no-scroll");
+  }
+
+  function closeDrawer() {
+    document.getElementById("cartDrawer")?.classList.remove("open");
+    document.getElementById("cartOverlay")?.classList.remove("show");
+    document.getElementById("cartDrawer")?.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("no-scroll");
+  }
+
+  function render() {
+    const cart = read();
+
+    document.querySelectorAll(".cartCount").forEach(el => {
+      el.textContent = count();
+    });
+
+    const drawerItems = document.getElementById("drawerItems");
+
+    if (drawerItems) {
+      drawerItems.innerHTML = cart.length
+        ? cart.map(item => {
+            const key = `${item.id}-${item.size}-${item.color}`;
+
+            return `
+              <article class="drawer-item">
+                <img src="${item.image}" alt="${item.name}">
+                <div class="drawer-item-info">
+                  <h3>${item.name}</h3>
+                  <p class="muted tiny">Size: ${item.size} · Colour: ${item.color}</p>
+                  <strong>${formatPrice(item.price)}</strong>
+
+                  <div class="quantity-stepper compact">
+                    <button data-cart-action="minus" data-key="${key}">−</button>
+                    <span>${item.quantity}</span>
+                    <button data-cart-action="plus" data-key="${key}">+</button>
+                  </div>
+
+                  <button class="remove-link" data-cart-action="remove" data-key="${key}">Remove</button>
+                </div>
+              </article>`;
+          }).join("")
+        : `
+          <div class="empty-state compact-empty">
+            <div class="empty-bag">♡</div>
+            <h3>Your cart is empty</h3>
+            <p class="muted">Add something you love.</p>
+            <a href="collection.html" class="btn btn-dark btn-small">Start shopping</a>
+          </div>`;
+
+      drawerItems.querySelectorAll("[data-cart-action]").forEach(button => {
+        button.addEventListener("click", () => {
+          const action = button.dataset.cartAction;
+          const key = button.dataset.key;
+
+          if (action === "remove") remove(key);
+          else update(key, action === "plus" ? 1 : -1);
+        });
+      });
     }
 
-    if (action === "decrease") {
-        item.quantity--;
+    const drawerSubtotal = document.getElementById("drawerSubtotal");
+    if (drawerSubtotal) drawerSubtotal.textContent = formatPrice(subtotal());
 
-        if (item.quantity <= 0) {
-            cart = cart.filter(p => p.id !== productId);
-        }
+    const drawerCount = document.getElementById("drawerItemCount");
+    if (drawerCount) {
+      drawerCount.textContent = `${count()} item${count() === 1 ? "" : "s"}`;
     }
 
-    if (action === "remove") {
-        cart = cart.filter(p => p.id !== productId);
+    const progress = document.getElementById("shippingProgress");
+    const shippingMessage = document.getElementById("shippingMessage");
+
+    if (progress) {
+      progress.style.width = `${Math.min(100, subtotal() / FREE_DELIVERY_LIMIT * 100)}%`;
     }
 
-    saveCart();
-    updateCart();
-});
-
-// CART DRAWER
-const cartDrawer = document.getElementById("cartDrawer");
-const cartOverlay = document.getElementById("cartOverlay");
-
-function openCart() {
-    if (!cartDrawer || !cartOverlay) return;
-
-    cartDrawer.classList.add("active");
-    cartOverlay.classList.add("active");
-}
-
-function closeCart() {
-    if (!cartDrawer || !cartOverlay) return;
-
-    cartDrawer.classList.remove("active");
-    cartOverlay.classList.remove("active");
-}
-
-document.getElementById("openCart")?.addEventListener("click", openCart);
-document.getElementById("closeCart")?.addEventListener("click", closeCart);
-cartOverlay?.addEventListener("click", closeCart);
-
-// HAMBURGER MENU
-const hamburger = document.getElementById("hamburger");
-const navbar = document.getElementById("navbar");
-
-hamburger?.addEventListener("click", () => {
-    navbar?.classList.toggle("active");
-});
-
-// CHECKOUT PLACEHOLDER
-document.getElementById("checkoutButton")?.addEventListener("click", () => {
-    if (cart.length === 0) {
-        alert("Your cart is empty!");
-    } else {
-        alert("Checkout functionality is not connected yet.");
+    if (shippingMessage) {
+      shippingMessage.textContent = subtotal() >= FREE_DELIVERY_LIMIT
+        ? "Great! Your order qualifies for free delivery."
+        : `Add ${formatPrice(FREE_DELIVERY_LIMIT - subtotal())} more for free delivery.`;
     }
-});
+  }
 
-// INITIAL CART LOAD
-updateCart();
+  window.ShopCart = {
+    get, count, subtotal, add, update, remove, clear,
+    openDrawer, closeDrawer, render
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    render();
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeDrawer();
+    });
+  });
+})();

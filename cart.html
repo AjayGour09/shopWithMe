@@ -2,66 +2,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Cart - ShopWithMe</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart | ShopWithMe</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="siteHeader"></div>
 
-<header class="header">
-    <a href="index.html" class="logo">
-        <img src="images/logo.jpeg" alt="ShopWithMe">
-    </a>
-
-    <nav class="navbar" id="navbar">
-        <a href="index.html">Home</a>
-        <a href="collection.html">Shop</a>
-    </nav>
-
-    <div class="header-action">
-        <a href="account.html" class="userbtn">Account</a>
-        <a href="cart.html" class="cartBtn">
-            Cart (<span class="cartCount">0</span>)
-        </a>
-        <button class="hamburger" id="hamburger">☰</button>
+  <main class="container page-section cart-page">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <strong>Your Cart</strong>
     </div>
-</header>
 
-<main class="cart-page">
-    <h1>Your Shopping Cart</h1>
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Almost yours</span>
+        <h1>Shopping Cart</h1>
+        <p class="muted" id="cartPageCount">Your selected items</p>
+      </div>
+      <a href="collection.html" class="text-link">← Continue shopping</a>
+    </div>
 
-    <div id="fullCartItems" class="full-cart-items"></div>
+    <div class="cart-page-layout">
+      <section id="fullCartItems" class="cart-list"></section>
 
-    <div class="full-cart-summary">
-        <div class="subtotal">
-            <span>Subtotal</span>
-            <strong id="fullCartSubtotal">₹0</strong>
+      <aside class="summary-card" id="orderSummary">
+        <h2>Order Summary</h2>
+
+        <div class="summary-line">
+          <span>Subtotal</span>
+          <strong id="cartSubtotal">₹0</strong>
         </div>
 
-        <p class="cart-note">
-            Delivery charges and taxes can be calculated during checkout.
-        </p>
+        <div class="summary-line">
+          <span>Discount</span>
+          <strong id="cartDiscount">−₹0</strong>
+        </div>
 
-        <button id="checkoutButton" class="checkoutBtn">
-            Proceed to Checkout
-        </button>
+        <div class="summary-line">
+          <span>Delivery</span>
+          <strong id="cartDelivery">₹0</strong>
+        </div>
 
-        <a href="collection.html" class="continue-shopping">
-            Continue Shopping
+        <div class="coupon-row">
+          <input id="couponInput" class="field" placeholder="Coupon code">
+          <button class="btn btn-outline" id="applyCoupon">Apply</button>
+        </div>
+
+        <p id="couponMessage" class="form-message"></p>
+
+        <div class="summary-line summary-total">
+          <span>Total</span>
+          <strong id="cartTotal">₹0</strong>
+        </div>
+
+        <p class="muted tiny">Demo checkout only. No real payment will be collected.</p>
+
+        <a class="btn btn-dark btn-block" href="checkout.html" id="proceedCheckout">
+          Proceed to Checkout
         </a>
+      </aside>
     </div>
-</main>
+  </main>
 
-<footer class="footer">
-    <div>
-        <h3>ShopWithMe</h3>
-        <p>Your one-stop online shopping destination.</p>
-    </div>
-</footer>
+  <div id="cartDrawerRoot"></div>
+  <div id="siteFooter"></div>
 
-<script src="js/products.js"></script>
-<script src="js/cart.js"></script>
-
+  <script src="js/products.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/cart-page.js"></script>
 </body>
 </html>

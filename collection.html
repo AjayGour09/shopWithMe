@@ -2,178 +2,112 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shop - ShopWithMe</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Collection | ShopWithMe</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="siteHeader"></div>
 
-<header class="header">
-
-    <a href="index.html" class="logo">
-        <img src="images/logo.jpeg" alt="ShopWithMe">
-    </a>
-
-    <nav class="navbar" id="navbar">
-        <a href="index.html">Home</a>
-        <a href="collection.html">Shop</a>
-        <a href="collection.html?sale=true">Sale</a>
-        <a href="index.html#footer">Contact</a>
-    </nav>
-
-    <div class="header-action">
-
-        <input type="search" id="searchInput"
-               placeholder="Search products...">
-
-        <a href="account.html" class="userbtn">Account</a>
-
-        <a href="cart.html" class="cartBtn">
-            Cart (<span class="cartCount">0</span>)
-        </a>
-
-        <button class="hamburger" id="hamburger">☰</button>
-
-    </div>
-</header>
-
-
-<section class="collection-banner">
-
-    <h1>Our Collection</h1>
-
-    <p>Explore products for every style and occasion.</p>
-
-</section>
-
-
-<main class="collection-page">
-
-    <!-- FILTERS -->
-
-    <aside class="filters">
-
-        <h2>Filters</h2>
-
-        <h3>Categories</h3>
-
-        <label>
-            <input type="radio" name="category" value="All" checked>
-            All Products
-        </label>
-
-        <label>
-            <input type="radio" name="category" value="Men">
-            Men
-        </label>
-
-        <label>
-            <input type="radio" name="category" value="Women">
-            Women
-        </label>
-
-        <label>
-            <input type="radio" name="category" value="Girls">
-            Girls
-        </label>
-
-        <label>
-            <input type="radio" name="category" value="Shoes">
-            Shoes
-        </label>
-
-        <label>
-            <input type="radio" name="category" value="Watches">
-            Watches
-        </label>
-
-        <label>
-            <input type="radio" name="category" value="Bags">
-            Bags
-        </label>
-
-        <label>
-            <input type="radio" name="category" value="Kids">
-            Kids
-        </label>
-
-        <label>
-            <input type="radio" name="category" value="Skin Care">
-            Skin Care
-        </label>
-
-        <label>
-            <input type="radio" name="category" value="Fragrance">
-            Fragrance
-        </label>
-
-        <label>
-            <input type="radio" name="category" value="Bath">
-            Bath
-        </label>
-
-        <h3>Other Filters</h3>
-
-        <label>
-            <input type="checkbox" id="saleFilter">
-            On Sale
-        </label>
-
-    </aside>
-
-
-    <!-- PRODUCTS -->
-
-    <section class="collection-products">
-
-        <div class="collection-heading">
-
-            <div>
-                <h2 id="collectionTitle">All Products</h2>
-                <p id="productCount"></p>
-            </div>
-
-            <select id="sortProducts">
-
-                <option value="default">Sort By</option>
-
-                <option value="low">Price: Low to High</option>
-
-                <option value="high">Price: High to Low</option>
-
-                <option value="name">Name: A to Z</option>
-
-            </select>
-
-        </div>
-
-        <div class="Product-details" id="productContainer"></div>
-
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <p class="eyebrow">Explore our store</p>
+        <h1 id="collectionPageTitle">All Products</h1>
+        <p>Find something you'll love.</p>
+      </div>
     </section>
 
-</main>
-
-
-<footer class="footer" id="footer">
-
-    <div>
-        <h3>ShopWithMe</h3>
-        <p>Your one-stop online shopping destination.</p>
+    <div class="container breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <span>Shop</span>
+      <span>›</span>
+      <strong id="breadcrumbCategory">All Products</strong>
     </div>
 
-    <div>
-        <h4>Quick Links</h4>
-        <a href="index.html">Home</a>
-        <a href="collection.html">Shop</a>
-    </div>
+    <section class="collection-layout container">
+      <aside class="filter-panel">
+        <div class="filter-title">
+          <h2>Filters</h2>
+          <button class="text-link" id="clearFilters">Clear all</button>
+        </div>
 
-</footer>
+        <div class="filter-group">
+          <h3>Category</h3>
+          <div id="categoryFilters" class="filter-options"></div>
+        </div>
 
+        <div class="filter-group">
+          <h3>Price range</h3>
+          <select id="priceFilter" class="field">
+            <option value="all">All prices</option>
+            <option value="0-499">Under ₹500</option>
+            <option value="500-999">₹500 - ₹999</option>
+            <option value="1000-1999">₹1,000 - ₹1,999</option>
+            <option value="2000-99999">₹2,000 and above</option>
+          </select>
+        </div>
 
-<script src="js/products.js"></script>
-<script src="js/cart.js"></script>
-<script src="js/collection.js"></script>
+        <div class="filter-group">
+          <h3>Size</h3>
+          <div class="filter-options">
+            <label><input type="checkbox" name="sizeFilter" value="S"> S</label>
+            <label><input type="checkbox" name="sizeFilter" value="M"> M</label>
+            <label><input type="checkbox" name="sizeFilter" value="L"> L</label>
+            <label><input type="checkbox" name="sizeFilter" value="XL"> XL</label>
+            <label><input type="checkbox" name="sizeFilter" value="Standard"> Standard</label>
+          </div>
+        </div>
 
+        <div class="filter-group">
+          <h3>Minimum rating</h3>
+          <select id="ratingFilter" class="field">
+            <option value="0">Any rating</option>
+            <option value="3">3★ and above</option>
+            <option value="4">4★ and above</option>
+            <option value="4.5">4.5★ and above</option>
+          </select>
+        </div>
+
+        <label class="check-line">
+          <input type="checkbox" id="saleFilter"> On sale only
+        </label>
+      </aside>
+
+      <section class="collection-main">
+        <div class="collection-toolbar">
+          <div>
+            <h2 id="collectionHeading">All Products</h2>
+            <p id="productCount" class="muted">0 products</p>
+          </div>
+
+          <label class="sort-label">Sort by
+            <select id="sortProducts" class="field">
+              <option value="default">Recommended</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+              <option value="newest">Newest</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="product-grid" id="collectionProducts"></div>
+
+        <div class="load-more-wrap">
+          <button class="btn btn-outline" id="loadMore">Load more</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="cartDrawerRoot"></div>
+  <div id="siteFooter"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/collection.js"></script>
 </body>
 </html>

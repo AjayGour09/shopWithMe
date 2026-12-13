@@ -1,201 +1,179 @@
 
-const collectionContainer = document.getElementById("productContainer");
+document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(location.search);
+  const initialCategory = params.get("category") || "All";
+  const allowedCategories = ["All", ...new Set(products.map(product => product.category))];
+  let selectedCategory = allowedCategories.includes(initialCategory)
+    ? initialCategory
+    : "All";
 
-const collectionTitle = document.getElementById("collectionTitle");
+  let visibleLimit = 9;
 
-const productCount = document.getElementById("productCount");
+  const grid = document.getElementById("collectionProducts");
+  const categoryFilters = document.getElementById("categoryFilters");
+  const searchQuery = (params.get("q") || "").toLowerCase();
 
-const sortProducts = document.getElementById("sortProducts");
+  if (searchQuery) {
+    document.getElementById("globalSearch")?.setAttribute("value", searchQuery);
+  }
 
-const searchInput = document.getElementById("searchInput");
+  categoryFilters.innerHTML = allowedCategories.map(category => `
+    <label>
+      <input type="radio" name="category" value="${category}"
+        ${category === selectedCategory ? "checked" : ""}>
+      ${category === "All" ? "All categories" : category}
+    </label>
+  `).join("");
 
-const saleFilter = document.getElementById("saleFilter");
+  function selectedSizes() {
+    return [...document.querySelectorAll('input[name="sizeFilter"]:checked')]
+      .map(input => input.value);
+  }
 
-let selectedCategory = "All";
-
-
-// URL PARAMETERS
-
-const params = new URLSearchParams(window.location.search);
-
-const urlCategory = params.get("category");
-
-const saleParam = params.get("sale");
-
-
-// CATEGORY FROM URL
-
-if (urlCategory) {
-    selectedCategory = urlCategory;
-}
-
-
-// SALE FROM URL
-
-if (saleParam === "true" && saleFilter) {
-    saleFilter.checked = true;
-}
-
-
-// CATEGORY RADIO BUTTONS
-
-document.querySelectorAll('input[name="category"]').forEach(input => {
-
-    if (input.value === selectedCategory) {
-        input.checked = true;
-    }
-
-    input.addEventListener("change", () => {
-
-        selectedCategory = input.value;
-
-        renderCollection();
-
-    });
-
-});
-
-
-// MAIN FUNCTION
-
-function renderCollection() {
-
-    let filteredProducts = [...products];
-
-
-    // CATEGORY FILTER
+  function getFiltered() {
+    let list = [...products];
 
     if (selectedCategory !== "All") {
-
-        filteredProducts = filteredProducts.filter(product =>
-
-            product.category.toLowerCase() ===
-            selectedCategory.toLowerCase()
-
-        );
-
+      list = list.filter(product => product.category === selectedCategory);
     }
 
+    const query = (
+      document.getElementById("globalSearch")?.value || searchQuery
+    ).trim().toLowerCase();
 
-    // SALE FILTER
-
-    if (saleFilter && saleFilter.checked) {
-
-        filteredProducts = filteredProducts.filter(product =>
-
-            product.badge.toLowerCase() === "sale"
-
-        );
-
+    if (query) {
+      list = list.filter(product =>
+        `${product.name} ${product.category} ${product.description}`
+          .toLowerCase().includes(query)
+      );
     }
 
+    const price = document.getElementById("priceFilter").value;
 
-    // SEARCH FILTER
-
-    const searchValue = searchInput
-        ? searchInput.value.toLowerCase().trim()
-        : "";
-
-    if (searchValue) {
-
-        filteredProducts = filteredProducts.filter(product =>
-
-            product.name.toLowerCase().includes(searchValue) ||
-
-            product.category.toLowerCase().includes(searchValue)
-
-        );
-
+    if (price !== "all") {
+      const [min, max] = price.split("-").map(Number);
+      list = list.filter(product =>
+        product.price >= min && product.price <= max
+      );
     }
 
+    const sizes = selectedSizes();
 
-    // SORT PRODUCTS
-
-    if (sortProducts) {
-
-        if (sortProducts.value === "low") {
-
-            filteredProducts.sort((a, b) =>
-                a.price - b.price
-            );
-
-        }
-
-        if (sortProducts.value === "high") {
-
-            filteredProducts.sort((a, b) =>
-                b.price - a.price
-            );
-
-        }
-
-        if (sortProducts.value === "name") {
-
-            filteredProducts.sort((a, b) =>
-                a.name.localeCompare(b.name)
-            );
-
-        }
-
+    if (sizes.length) {
+      list = list.filter(product =>
+        sizes.some(size => product.sizes.includes(size))
+      );
     }
 
+    const rating = Number(document.getElementById("ratingFilter").value);
 
-    // UPDATE HEADING
-
-    if (collectionTitle) {
-
-        collectionTitle.textContent =
-            selectedCategory === "All"
-                ? "All Products"
-                : selectedCategory;
-
+    if (rating) {
+      list = list.filter(product => product.rating >= rating);
     }
 
-
-    // PRODUCT COUNT
-
-    if (productCount) {
-
-        productCount.textContent =
-            `${filteredProducts.length} Products Found`;
-
+    if (document.getElementById("saleFilter").checked) {
+      list = list.filter(product => product.badge.toLowerCase() === "sale");
     }
 
+    const sort = document.getElementById("sortProducts").value;
 
-    // DISPLAY PRODUCTS
+    if (sort === "low") {
+      list.sort((a, b) => a.price - b.price);
+    }
 
-    displayProducts(filteredProducts, collectionContainer);
+    if (sort === "high") {
+      list.sort((a, b) => b.price - a.price);
+    }
 
-}
+    if (sort === "newest") {
+      list.sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
 
+    return list;
+  }
 
-// SEARCH EVENT
+  function render() {
+    const list = getFiltered();
 
-if (searchInput) {
+    document.getElementById("collectionPageTitle").textContent =
+      selectedCategory === "All" ? "All Products" : selectedCategory;
 
-    searchInput.addEventListener("input", renderCollection);
+    document.getElementById("collectionHeading").textContent =
+      selectedCategory === "All" ? "All Products" : selectedCategory;
 
-}
+    document.getElementById("breadcrumbCategory").textContent =
+      selectedCategory === "All" ? "All Products" : selectedCategory;
 
+    document.getElementById("productCount").textContent =
+      `${list.length} product${list.length === 1 ? "" : "s"} found`;
 
-// SORT EVENT
+    if (!list.length) {
+      grid.innerHTML = `
+        <div class="empty-state grid-empty">
+          <div class="empty-bag">⌕</div>
+          <h2>No products found</h2>
+          <p class="muted">Try changing or clearing your filters.</p>
+          <button class="btn btn-dark btn-small" id="emptyClear">Clear filters</button>
+        </div>`;
+    } else {
+      renderProductCards(grid, list.slice(0, visibleLimit));
+    }
 
-if (sortProducts) {
+    const loadMore = document.getElementById("loadMore");
+    loadMore.hidden = list.length <= visibleLimit;
 
-    sortProducts.addEventListener("change", renderCollection);
+    document.getElementById("emptyClear")?.addEventListener("click", clearFilters);
+  }
 
-}
+  function clearFilters() {
+    selectedCategory = "All";
 
+    document.querySelector('input[name="category"][value="All"]').checked = true;
 
-// SALE EVENT
+    document.querySelectorAll('input[name="sizeFilter"]').forEach(input => {
+      input.checked = false;
+    });
 
-if (saleFilter) {
+    document.getElementById("priceFilter").value = "all";
+    document.getElementById("ratingFilter").value = "0";
+    document.getElementById("saleFilter").checked = false;
+    document.getElementById("sortProducts").value = "default";
 
-    saleFilter.addEventListener("change", renderCollection);
+    const search = document.getElementById("globalSearch");
+    if (search) search.value = "";
 
-}
+    visibleLimit = 9;
+    render();
+  }
 
+  categoryFilters.addEventListener("change", event => {
+    if (event.target.name === "category") {
+      selectedCategory = event.target.value;
+      visibleLimit = 9;
+      render();
+    }
+  });
 
-// INITIAL LOAD
+  ["priceFilter", "ratingFilter", "saleFilter", "sortProducts"].forEach(id => {
+    document.getElementById(id).addEventListener("change", () => {
+      visibleLimit = 9;
+      render();
+    });
+  });
 
-renderCollection();
+  document.querySelectorAll('input[name="sizeFilter"]').forEach(input => {
+    input.addEventListener("change", () => {
+      visibleLimit = 9;
+      render();
+    });
+  });
+
+  document.getElementById("clearFilters").addEventListener("click", clearFilters);
+
+  document.getElementById("loadMore").addEventListener("click", () => {
+    visibleLimit += 6;
+    render();
+  });
+
+  render();
+});

@@ -2,45 +2,99 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Account - ShopWithMe</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account | ShopWithMe</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="siteHeader"></div>
 
-<header class="header">
-    <a href="index.html" class="logo">
-        <img src="images/logo.jpeg" alt="ShopWithMe">
-    </a>
-
-    <nav class="navbar" id="navbar">
-        <a href="index.html">Home</a>
-        <a href="collection.html">Shop</a>
-    </nav>
-
-    <div class="header-action">
-        <a href="cart.html" class="cartBtn">
-            Cart (<span class="cartCount">0</span>)
-        </a>
-        <button class="hamburger" id="hamburger">☰</button>
+  <main class="container page-section">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <strong>My Account</strong>
     </div>
-</header>
 
-<main class="account-placeholder">
-    <h1>My Account</h1>
-    <p>Login and signup functionality has not been connected yet.</p>
-    <a href="collection.html" class="shopNow">Continue Shopping</a>
-</main>
-
-<footer class="footer">
-    <div>
-        <h3>ShopWithMe</h3>
-        <p>Your one-stop online shopping destination.</p>
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Your space</span>
+        <h1>My Account</h1>
+        <p class="muted">Manage your profile, orders and addresses.</p>
+      </div>
     </div>
-</footer>
 
-<script src="js/cart.js"></script>
+    <div class="account-layout">
+      <aside class="account-menu">
+        <button class="account-nav active" data-section="profile">My Profile</button>
+        <button class="account-nav" data-section="orders">My Orders</button>
+        <button class="account-nav" data-section="addresses">Saved Addresses</button>
+        <button class="account-nav" data-section="wishlist">Wishlist</button>
+        <button class="account-nav logout-link" id="logoutButton">Logout</button>
+      </aside>
 
+      <section class="account-content">
+        <div class="account-section active" id="section-profile">
+          <div class="content-heading">
+            <h2>Profile Details</h2>
+            <button class="btn btn-outline btn-small" id="editProfile">Edit Profile</button>
+          </div>
+
+          <form id="profileForm" class="form-grid">
+            <div class="form-field">
+              <label for="profileName">Full name</label>
+              <input class="field" id="profileName" value="Guest User" disabled>
+            </div>
+
+            <div class="form-field">
+              <label for="profileEmail">Email</label>
+              <input class="field" id="profileEmail" type="email"
+                value="guest@example.com" disabled>
+            </div>
+
+            <div class="form-field">
+              <label for="profilePhone">Phone</label>
+              <input class="field" id="profilePhone"
+                placeholder="Add phone number" disabled>
+            </div>
+
+            <div class="form-field full" id="profileActions" hidden>
+              <button class="btn btn-dark btn-small" type="submit">Save Profile</button>
+              <button class="btn btn-outline btn-small" type="button" id="cancelProfile">Cancel</button>
+            </div>
+          </form>
+
+          <p id="profileMessage" class="form-message"></p>
+        </div>
+
+        <div class="account-section" id="section-orders">
+          <h2>My Orders</h2>
+          <div id="ordersList" class="orders-list"></div>
+        </div>
+
+        <div class="account-section" id="section-addresses">
+          <div class="content-heading">
+            <h2>Saved Addresses</h2>
+            <button class="btn btn-dark btn-small" id="addAddress">+ Add Address</button>
+          </div>
+          <div id="addressesList"></div>
+        </div>
+
+        <div class="account-section" id="section-wishlist">
+          <h2>My Wishlist</h2>
+          <div id="wishlistProducts" class="product-grid"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="cartDrawerRoot"></div>
+  <div id="siteFooter"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/account.js"></script>
 </body>
 </html>

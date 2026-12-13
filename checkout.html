@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | ShopWithMe</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="siteHeader"></div>
+
+  <main class="container page-section">
+    <div class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <a href="cart.html">Cart</a>
+      <span>›</span>
+      <strong>Checkout</strong>
+    </div>
+
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">One last step</span>
+        <h1>Checkout</h1>
+        <p class="muted">Complete your demo order.</p>
+      </div>
+    </div>
+
+    <div class="checkout-steps">
+      <span class="step active">1. Address</span>
+      <span class="step active">2. Payment</span>
+      <span class="step">3. Confirm</span>
+    </div>
+
+    <div id="emptyCheckout" class="empty-state" hidden>
+      <h2>Your cart is empty</h2>
+      <p>Add something to your cart before checkout.</p>
+      <a href="collection.html" class="btn btn-dark">Shop now</a>
+    </div>
+
+    <div class="checkout-layout" id="checkoutLayout">
+      <form id="checkoutForm" class="checkout-form" novalidate>
+        <section class="form-card">
+          <h2>Shipping Address</h2>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="fullName">Full name *</label>
+              <input id="fullName" name="fullName" class="field" required>
+              <small class="error-text"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="email">Email *</label>
+              <input id="email" name="email" type="email" class="field" required>
+              <small class="error-text"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="mobile">Mobile number *</label>
+              <input id="mobile" name="mobile" inputmode="numeric"
+                maxlength="10" class="field" required>
+              <small class="error-text"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="pincode">Pincode *</label>
+              <input id="pincode" name="pincode" inputmode="numeric"
+                maxlength="6" class="field" required>
+              <small class="error-text"></small>
+            </div>
+
+            <div class="form-field full">
+              <label for="address">Address *</label>
+              <textarea id="address" name="address" rows="3"
+                class="field" required></textarea>
+              <small class="error-text"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="city">City *</label>
+              <input id="city" name="city" class="field" required>
+              <small class="error-text"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="state">State *</label>
+              <input id="state" name="state" class="field" required>
+              <small class="error-text"></small>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-card">
+          <h2>Payment Method</h2>
+
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="payment" value="UPI" checked>
+              <span><strong>UPI</strong><small>Demo selection only</small></span>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" name="payment" value="Card">
+              <span><strong>Card</strong><small>Do not enter real card details</small></span>
+            </label>
+
+            <label class="payment-option">
+              <input type="radio" name="payment" value="Cash on Delivery">
+              <span><strong>Cash on Delivery</strong><small>Pay when the order arrives</small></span>
+            </label>
+          </div>
+
+          <p class="muted tiny">
+            This is a frontend demo. No payment gateway is connected and no real payment is taken.
+          </p>
+        </section>
+
+        <button class="btn btn-dark btn-block" type="submit">Place Order</button>
+        <p id="checkoutMessage" class="form-message" role="alert"></p>
+      </form>
+
+      <aside class="summary-card">
+        <h2>Your Order</h2>
+        <div id="checkoutItems"></div>
+
+        <div class="summary-line">
+          <span>Subtotal</span>
+          <strong id="checkoutSubtotal">₹0</strong>
+        </div>
+
+        <div class="summary-line">
+          <span>Discount</span>
+          <strong id="checkoutDiscount">−₹0</strong>
+        </div>
+
+        <div class="summary-line">
+          <span>Delivery</span>
+          <strong id="checkoutDelivery">₹0</strong>
+        </div>
+
+        <div class="summary-line summary-total">
+          <span>Total</span>
+          <strong id="checkoutTotal">₹0</strong>
+        </div>
+      </aside>
+    </div>
+
+    <section id="orderSuccess" class="success-card" hidden>
+      <div class="success-icon">✓</div>
+      <h1>Order placed successfully!</h1>
+      <p>Your demo order ID is <strong id="newOrderId"></strong></p>
+      <p class="muted">Your cart has been cleared. You can view this order in your account.</p>
+      <a href="account.html" class="btn btn-dark">View My Account</a>
+      <a href="collection.html" class="btn btn-outline">Continue Shopping</a>
+    </section>
+  </main>
+
+  <div id="cartDrawerRoot"></div>
+  <div id="siteFooter"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

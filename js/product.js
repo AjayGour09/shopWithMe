@@ -1,94 +1,167 @@
 
-const productDetail = document.getElementById("productDetail");
+document.addEventListener("DOMContentLoaded", () => {
+  const id = new URLSearchParams(location.search).get("id");
+  const product = getProductById(id);
+  const root = document.getElementById("productDetail");
 
-const params = new URLSearchParams(window.location.search);
-const productId = Number(params.get("id"));
+  if (!product) {
+    root.innerHTML = `
+      <div class="empty-state">
+        <h2>Product not found</h2>
+        <a class="btn btn-dark" href="collection.html">Back to collection</a>
+      </div>`;
+    return;
+  }
 
-const product = products.find(item => item.id === productId);
+  let quantity = 1;
+  let selectedSize = "";
+  let selectedColor = product.colors[0];
 
-if (product) {
+  const gallery = [1, 2, 3, 4].map(number =>
+    `images/product-${product.id}-${number}.svg`
+  );
 
-    let quantity = 1;
+  document.getElementById("detailCategory").textContent = product.category;
+  document.getElementById("detailName").textContent = product.name;
+  document.getElementById("detailRating").textContent =
+    `★ ${product.rating.toFixed(1)} · Customer rating`;
 
-    productDetail.innerHTML = `
-        <div>
-            <a href="collection.html" class="back-link">
-                ← Back to Shop
-            </a>
+  document.getElementById("detailPrice").textContent = formatPrice(product.price);
+  document.getElementById("detailOldPrice").textContent = formatPrice(product.oldPrice);
 
-            <div class="detail-image">
-                <img src="${product.image}" alt="${product.name}">
-            </div>
-        </div>
+  document.getElementById("detailDiscount").textContent =
+    `${Math.round((1 - product.price / product.oldPrice) * 100)}% OFF`;
 
-        <div class="detail-info">
+  document.getElementById("detailDescription").textContent = product.description;
 
-            <span class="sale-badge">${product.badge}</span>
+  const mainImage = document.getElementById("mainProductImage");
+  mainImage.src = gallery[0];
+  mainImage.alt = product.name;
 
-            <h1>${product.name}</h1>
+  document.getElementById("productThumbnails").innerHTML = gallery.map((src, index) => `
+    <button class="thumbnail ${index === 0 ? "active" : ""}" data-src="${src}">
+      <img src="${src}" alt="Product image ${index + 1}">
+    </button>
+  `).join("");
 
-            <div class="rating">
-                ${"★".repeat(product.rating)}
-                ${"☆".repeat(5 - product.rating)}
-                <span>(${product.rating}.0)</span>
-            </div>
+  document.querySelectorAll(".thumbnail").forEach(button => {
+    button.addEventListener("click", () => {
+      mainImage.src = button.dataset.src;
 
-            <div class="detail-price">
-                <strong>₹${product.price}</strong>
-                <del>₹${product.oldPrice}</del>
-            </div>
+      document.querySelectorAll(".thumbnail").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+    });
+  });
 
-            <p class="detail-description">
-                Explore our ${product.name}.
-                A great choice from our ${product.category} collection.
-                Add this product to your cart and enjoy shopping with ShopWithMe.
-            </p>
+  document.getElementById("colorOptions").innerHTML = product.colors.map((color, index) => `
+    <button class="swatch ${index === 0 ? "active" : ""}" data-color="${color}">
+      ${color}
+    </button>
+  `).join("");
 
-            <p class="detail-category">
-                <strong>Category:</strong> ${product.category}
-            </p>
+  document.querySelectorAll(".swatch").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedColor = button.dataset.color;
 
-            <div class="quantity-box">
-                <strong>Quantity:</strong>
-                <button id="decrease" type="button">−</button>
-                <span id="quantity">1</span>
-                <button id="increase" type="button">+</button>
-            </div>
+      document.querySelectorAll(".swatch").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+    });
+  });
 
-            <button class="detail-add-cart" id="addDetailCart" type="button">
-                Add To Cart
-            </button>
+  document.getElementById("sizeOptions").innerHTML = product.sizes.map(size => `
+    <button class="size-option" data-size="${size}">${size}</button>
+  `).join("");
 
-        </div>
-    `;
+  document.querySelectorAll(".size-option").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedSize = button.dataset.size;
 
-    const quantityText = document.getElementById("quantity");
+      document.querySelectorAll(".size-option").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
 
-    document.getElementById("increase").addEventListener("click", () => {
-        quantity++;
-        quantityText.textContent = quantity;
+      document.getElementById("sizeError").textContent = "";
+    });
+  });
+
+  const qty = document.getElementById("detailQty");
+
+  document.getElementById("qtyMinus").addEventListener("click", () => {
+    quantity = Math.max(1, quantity - 1);
+    qty.textContent = quantity;
+  });
+
+  document.getElementById("qtyPlus").addEventListener("click", () => {
+    quantity = Math.min(10, quantity + 1);
+    qty.textContent = quantity;
+  });
+
+  function addProduct(goCheckout = false) {
+    if (!selectedSize) {
+      document.getElementById("sizeError").textContent =
+        "Please select a size/option first.";
+      return;
+    }
+
+    window.ShopCart.add(product.id, quantity, {
+      size: selectedSize,
+      color: selectedColor
     });
 
-    document.getElementById("decrease").addEventListener("click", () => {
-        if (quantity > 1) {
-            quantity--;
-        }
+    if (goCheckout) {
+      location.href = "checkout.html";
+    }
+  }
 
-        quantityText.textContent = quantity;
+  document.getElementById("addDetailToCart").addEventListener("click", () => {
+    addProduct(false);
+  });
+
+  document.getElementById("buyNow").addEventListener("click", () => {
+    addProduct(true);
+  });
+
+  document.getElementById("checkPincode").addEventListener("click", () => {
+    const code = document.getElementById("pincodeInput").value.trim();
+    const message = document.getElementById("pincodeMessage");
+
+    if (!/^\d{6}$/.test(code)) {
+      message.textContent = "Please enter a valid 6-digit pincode.";
+      message.className = "error-text";
+    } else {
+      message.textContent =
+        "Demo check: delivery availability depends on your location.";
+      message.className = "success-text";
+    }
+  });
+
+  const tabs = {
+    description: `<p>${product.description}</p>`,
+    specification: `<p>${product.specification}</p><p>Category: ${product.category}</p>`,
+    reviews: `<p>★ ${product.rating.toFixed(1)} out of 5</p><p>Demo customer reviews are represented by this sample rating.</p>`
+  };
+
+  document.getElementById("tabContent").innerHTML = tabs.description;
+
+  document.querySelectorAll(".tab-button").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".tab-button").forEach(tab => {
+        tab.classList.toggle("active", tab === button);
+      });
+
+      document.getElementById("tabContent").innerHTML =
+        tabs[button.dataset.tab];
     });
+  });
 
-    document.getElementById("addDetailCart").addEventListener("click", () => {
-        addToCart(product.id, quantity);
-    });
+  const related = products
+    .filter(item => item.category === product.category && item.id !== product.id)
+    .slice(0, 4);
 
-} else {
-
-    productDetail.innerHTML = `
-        <div>
-            <h2>Product not found!</h2>
-            <a class="back-link" href="collection.html">
-                Back to Shop
-            </a>
-        </div>
-    `;
-}
+  renderProductCards(
+    "#relatedProducts",
+    related.length ? related : products.filter(item => item.id !== product.id).slice(0, 4)
+  );
+});

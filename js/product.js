@@ -17,48 +17,76 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedSize = "";
   let selectedColor = product.colors[0];
 
-  const gallery = [1, 2, 3, 4].map(number =>
-    `images/product-${product.id}-${number}.svg`
-  );
+  // Use the actual image path from products.js
+  const gallery = [product.image];
 
   document.getElementById("detailCategory").textContent = product.category;
+
   document.getElementById("detailName").textContent = product.name;
+
   document.getElementById("detailRating").textContent =
     `★ ${product.rating.toFixed(1)} · Customer rating`;
 
-  document.getElementById("detailPrice").textContent = formatPrice(product.price);
-  document.getElementById("detailOldPrice").textContent = formatPrice(product.oldPrice);
+  document.getElementById("detailPrice").textContent =
+    formatPrice(product.price);
+
+  document.getElementById("detailOldPrice").textContent =
+    formatPrice(product.oldPrice);
 
   document.getElementById("detailDiscount").textContent =
     `${Math.round((1 - product.price / product.oldPrice) * 100)}% OFF`;
 
-  document.getElementById("detailDescription").textContent = product.description;
+  document.getElementById("detailDescription").textContent =
+    product.description;
 
+  // MAIN PRODUCT IMAGE
   const mainImage = document.getElementById("mainProductImage");
-  mainImage.src = gallery[0];
+
+  mainImage.src = product.image;
   mainImage.alt = product.name;
 
-  document.getElementById("productThumbnails").innerHTML = gallery.map((src, index) => `
-    <button class="thumbnail ${index === 0 ? "active" : ""}" data-src="${src}">
-      <img src="${src}" alt="Product image ${index + 1}">
+  // Show a message if the image path itself is incorrect
+  mainImage.onerror = () => {
+    mainImage.alt = "Product image not available";
+    console.error("Product image not found:", product.image);
+  };
+
+  // PRODUCT THUMBNAILS
+  const thumbnailContainer =
+    document.getElementById("productThumbnails");
+
+  thumbnailContainer.innerHTML = gallery.map((src, index) => `
+    <button
+      class="thumbnail ${index === 0 ? "active" : ""}"
+      data-src="${src}"
+      type="button"
+    >
+      <img src="${src}" alt="${product.name}">
     </button>
   `).join("");
 
-  document.querySelectorAll(".thumbnail").forEach(button => {
+  // THUMBNAIL CLICK
+  thumbnailContainer.querySelectorAll(".thumbnail").forEach(button => {
     button.addEventListener("click", () => {
       mainImage.src = button.dataset.src;
 
-      document.querySelectorAll(".thumbnail").forEach(item => {
+      thumbnailContainer.querySelectorAll(".thumbnail").forEach(item => {
         item.classList.toggle("active", item === button);
       });
     });
   });
 
-  document.getElementById("colorOptions").innerHTML = product.colors.map((color, index) => `
-    <button class="swatch ${index === 0 ? "active" : ""}" data-color="${color}">
-      ${color}
-    </button>
-  `).join("");
+  // COLOUR OPTIONS
+  document.getElementById("colorOptions").innerHTML =
+    product.colors.map((color, index) => `
+      <button
+        class="swatch ${index === 0 ? "active" : ""}"
+        data-color="${color}"
+        type="button"
+      >
+        ${color}
+      </button>
+    `).join("");
 
   document.querySelectorAll(".swatch").forEach(button => {
     button.addEventListener("click", () => {
@@ -70,9 +98,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  document.getElementById("sizeOptions").innerHTML = product.sizes.map(size => `
-    <button class="size-option" data-size="${size}">${size}</button>
-  `).join("");
+  // SIZE OPTIONS
+  document.getElementById("sizeOptions").innerHTML =
+    product.sizes.map(size => `
+      <button
+        class="size-option"
+        data-size="${size}"
+        type="button"
+      >
+        ${size}
+      </button>
+    `).join("");
 
   document.querySelectorAll(".size-option").forEach(button => {
     button.addEventListener("click", () => {
@@ -86,6 +122,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // QUANTITY
   const qty = document.getElementById("detailQty");
 
   document.getElementById("qtyMinus").addEventListener("click", () => {
@@ -98,6 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     qty.textContent = quantity;
   });
 
+  // ADD TO CART / BUY NOW
   function addProduct(goCheckout = false) {
     if (!selectedSize) {
       document.getElementById("sizeError").textContent =
@@ -123,6 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
     addProduct(true);
   });
 
+  // PINCODE CHECK
   document.getElementById("checkPincode").addEventListener("click", () => {
     const code = document.getElementById("pincodeInput").value.trim();
     const message = document.getElementById("pincodeMessage");
@@ -137,13 +176,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // PRODUCT TABS
   const tabs = {
     description: `<p>${product.description}</p>`,
-    specification: `<p>${product.specification}</p><p>Category: ${product.category}</p>`,
-    reviews: `<p>★ ${product.rating.toFixed(1)} out of 5</p><p>Demo customer reviews are represented by this sample rating.</p>`
+
+    specification: `
+      <p>${product.specification}</p>
+      <p>Category: ${product.category}</p>
+    `,
+
+    reviews: `
+      <p>★ ${product.rating.toFixed(1)} out of 5</p>
+      <p>Demo customer reviews are represented by this sample rating.</p>
+    `
   };
 
-  document.getElementById("tabContent").innerHTML = tabs.description;
+  document.getElementById("tabContent").innerHTML =
+    tabs.description;
 
   document.querySelectorAll(".tab-button").forEach(button => {
     button.addEventListener("click", () => {
@@ -156,12 +205,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // RELATED PRODUCTS
   const related = products
-    .filter(item => item.category === product.category && item.id !== product.id)
+    .filter(item =>
+      item.category === product.category &&
+      item.id !== product.id
+    )
     .slice(0, 4);
 
   renderProductCards(
     "#relatedProducts",
-    related.length ? related : products.filter(item => item.id !== product.id).slice(0, 4)
+    related.length
+      ? related
+      : products.filter(item => item.id !== product.id).slice(0, 4)
   );
 });
